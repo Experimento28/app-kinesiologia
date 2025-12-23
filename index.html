@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+    <link rel="manifest" href="manifest.json">
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Kinésica Musculoesquelética</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body { background-color: #f0f2f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .card { border: none; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+        .step { display: none; }
+        .step.active { display: block; }
+        .progress { height: 6px; margin-bottom: 30px; border-radius: 10px; }
+        .form-label { font-weight: 600; color: #495057; }
+        .section-title { color: #0d6efd; border-bottom: 2px solid #e9ecef; padding-bottom: 10px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card p-4 p-md-5">
+                <div class="progress">
+                    <div id="progressBar" class="progress-bar bg-primary" style="width: 33%;"></div>
+                </div>
+
+                <form id="quizForm">
+                    <div class="step active" id="step1">
+                        <h3 class="section-title">1. Identificación del Paciente</h3>
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <label class="form-label">Nombre del Evaluador(a)</label>
+                                <input type="text" class="form-control" id="evaluador" oninput="saveData()">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Nombre del Paciente</label>
+                                <input type="text" class="form-control" id="paciente" oninput="saveData()">
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <label class="form-label">Edad</label>
+                                <input type="number" class="form-control" id="edad" oninput="saveData()">
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <label class="form-label">Género</label>
+                                <select class="form-select" id="genero" onchange="saveData()">
+                                    <option value="">Seleccionar...</option>
+                                    <option value="MASCULINO">Masculino</option>
+                                    <option value="FEMENINO">Femenino</option>
+                                    <option value="OTRO">Otro</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Trabajo / Actividad Actual</label>
+                                <input type="text" class="form-control" id="trabajo" oninput="saveData()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step" id="step2">
+                        <h3 class="section-title">2. Motivo de Consulta y Dolor</h3>
+                        <div class="mb-4">
+                            <label class="form-label">Motivo de consulta (palabras del paciente)</label>
+                            <textarea class="form-control" id="motivo" rows="3" oninput="saveData()"></textarea>
+                        </div>
+                        
+                        <h5 class="mb-3">Esquema ALICIA</h5>
+                        <div class="table-responsive">
+                            <table class="table table-bordered align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 50px;">Letra</th>
+                                        <th>Categoría</th>
+                                        <th>Hallazgos</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="fw-bold">A</td><td>Aparición</td><td><input type="text" class="form-control form-control-sm border-0" id="ali_a" oninput="saveData()"></td></tr>
+                                    <tr><td class="fw-bold">L</td><td>Localización</td><td><input type="text" class="form-control form-control-sm border-0" id="ali_l" oninput="saveData()"></td></tr>
+                                    <tr><td class="fw-bold">I</td><td>Intensidad (EVA)</td><td><input type="number" class="form-control form-control-sm border-0" id="ali_i" oninput="saveData()"></td></tr>
+                                    <tr><td class="fw-bold">C</td><td>Características</td><td><input type="text" class="form-control form-control-sm border-0" id="ali_c" oninput="saveData()"></td></tr>
+                                    <tr><td class="fw-bold">I</td><td>Irradiación</td><td><input type="text" class="form-control form-control-sm border-0" id="ali_ir" oninput="saveData()"></td></tr>
+                                    <tr><td class="fw-bold">A</td><td>Atenuantes/Agravantes</td><td><input type="text" class="form-control form-control-sm border-0" id="ali_at" oninput="saveData()"></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div><div class="step" id="step3">
+    <h3 class="section-title">3. Evaluación Física</h3>
+    <div class="mb-3">
+        <label class="form-label">Inspección (Simetrías, tonicidad, signos visibles)</label> 
+        <textarea class="form-control" id="inspeccion" rows="2" oninput="saveData()"></textarea>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Palpación (Sensibilidad, puntos dolorosos, temperatura)</label> 
+        <textarea class="form-control" id="palpacion" rows="2" oninput="saveData()"></textarea>
+    </div>
+    
+    <h5>Rangos de Movilidad (Bilateral)</h5> 
+    <div class="table-responsive">
+        <table class="table table-sm table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>Zona</th>
+                    <th>Derecho (Activo/Pasivo)</th>
+                    <th>Izquierdo (Activo/Pasivo)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>Hombro</td><td><input type="text" class="form-control form-control-sm" id="mov_hombro_der" oninput="saveData()"></td><td><input type="text" class="form-control form-control-sm" id="mov_hombro_izq" oninput="saveData()"></td></tr>
+                <tr><td>Cervical</td><td><input type="text" class="form-control form-control-sm" id="mov_cerv_der" oninput="saveData()"></td><td><input type="text" class="form-control form-control-sm" id="mov_cerv_izq" oninput="saveData()"></td></tr>
+                <tr><td>Lumbar</td><td><input type="text" class="form-control form-control-sm" id="mov_lumb_der" oninput="saveData()"></td><td><input type="text" class="form-control form-control-sm" id="mov_lumb_izq" oninput="saveData()"></td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="step" id="step4">
+    <h3 class="section-title">4. Análisis Funcional</h3>
+    <div class="mb-3">
+        <label class="form-label">Marcha (Apoyo, balanceo, braceo, cadencia)</label> 
+        <textarea class="form-control" id="marcha" rows="2" oninput="saveData()"></textarea>
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label">Transferencias (Bípedo a sedente e inversa)</label> 
+        <input type="text" class="form-control" id="transferencias" oninput="saveData()">
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Carga Funcional (Tareas laborales o AVD)</label> 
+        <textarea class="form-control" id="carga_funcional" rows="2" oninput="saveData()"></textarea>
+    </div>
+</div>
+
+                    <div class="step" id="step5">
+                        <h3 class="section-title">5. Componentes CIF</h3>
+                        <div class="mb-3">
+                            <label class="form-label">Función corporal afectada</label>
+                            <input type="text" class="form-control" id="cif_fun" placeholder="Ej: fuerza, dolor" oninput="saveData()">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Estructura corporal afectada</label>
+                            <input type="text" class="form-control" id="cif_est" placeholder="Ej: tendón, articulación" oninput="saveData()">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Actividad limitada</label>
+                            <input type="text" class="form-control" id="cif_act" placeholder="Ej: caminar, agacharse" oninput="saveData()">
+                        </div>
+                        <div class="mt-5">
+                            <button type="button" class="btn btn-success btn-lg w-100 shadow-sm" onclick="generatePDF()">Finalizar y Descargar PDF</button>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                        <button type="button" class="btn btn-light px-4" id="btnPrev" onclick="move(-1)" disabled>Anterior</button>
+                        <button type="button" class="btn btn-primary px-4 shadow-sm" id="btnNext" onclick="move(1)">Siguiente</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentStep = 1;
+    const totalSteps = 5;
+
+    // Función para avanzar o retroceder
+    function move(delta) {
+        // Validar que no se salga del rango
+        if (currentStep + delta < 1 || currentStep + delta > totalSteps) return;
+
+        document.getElementById(`step${currentStep}`).classList.remove('active');
+        currentStep += delta;
+        document.getElementById(`step${currentStep}`).classList.add('active');
+        
+        // Actualizar botones
+        document.getElementById('btnPrev').disabled = (currentStep === 1);
+        document.getElementById('btnNext').style.display = (currentStep === totalSteps) ? 'none' : 'block';
+        
+        // Actualizar barra de progreso
+        document.getElementById('progressBar').style.width = (currentStep / totalSteps * 100) + '%';
+        
+        // Subir al inicio de la página
+        window.scrollTo(0,0);
+    }
+
+    // Función inteligente para guardar TODO lo que haya en el formulario
+    function saveData() {
+        const form = document.getElementById('quizForm');
+        const formData = new FormData(form);
+        const data = {};
+        
+        // Capturamos todos los inputs, selects y textareas
+        const inputs = form.querySelectorAll('input, select, textarea');
+        inputs.forEach(input => {
+            if(input.id) {
+                data[input.id] = input.value;
+            }
+        });
+        
+        localStorage.setItem('ficha_kinesica', JSON.stringify(data));
+    }
+
+    // Función para cargar los datos al abrir la página
+    function loadData() {
+        const saved = JSON.parse(localStorage.getItem('ficha_kinesica'));
+        if(saved) {
+            Object.keys(saved).forEach(key => {
+                const el = document.getElementById(key);
+                if(el) el.value = saved[key];
+            });
+        }
+    }
+
+    async function generatePDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        const data = JSON.parse(localStorage.getItem('ficha_kinesica')) || {};
+
+        doc.setFontSize(18);
+        doc.setTextColor(13, 110, 253);
+        doc.text("FICHA DE EVALUACIÓN KINÉSICA", 20, 20);
+        
+        doc.setFontSize(11);
+        doc.setTextColor(0, 0, 0);
+        doc.text(`Paciente: ${data.paciente || '---'}`, 20, 35);
+        doc.text(`Evaluador: ${data.evaluador || '---'}`, 20, 42);
+        doc.text(`Motivo: ${data.motivo || '---'}`, 20, 55, {maxWidth: 170});
+        
+        doc.save(`Ficha_${data.paciente || 'evaluacion'}.pdf`);
+    }
+
+    // Ejecutar al cargar la ventana
+    window.onload = loadData;
+</script>
